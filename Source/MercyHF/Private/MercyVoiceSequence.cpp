@@ -1,6 +1,7 @@
 #include "MercyVoiceSequence.h"
 
 #include "Engine/Engine.h"
+#include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 #include "MercySystemTextActor.h"
 #include "Sound/SoundBase.h"
@@ -188,21 +189,30 @@ void AMercyVoiceSequence::PlayLineSound(const FMercyVoiceLine& Line, USoundBase*
 
 void AMercyVoiceSequence::ShowLineText(const FMercyVoiceLine& Line)
 {
-	TArray<AActor*> TextActors;
+	TArray<AMercySystemTextActor*> TextActors;
 
 	if (!Line.TargetSystemTextTag.IsNone())
 	{
-		UGameplayStatics::GetAllActorsWithTag(GetWorld(), Line.TargetSystemTextTag, TextActors);
+		TArray<AActor*> TaggedActors;
+		UGameplayStatics::GetAllActorsWithTag(GetWorld(), Line.TargetSystemTextTag, TaggedActors);
+		for (AActor* Actor : TaggedActors)
+		{
+			if (AMercySystemTextActor* TextActor = Cast<AMercySystemTextActor>(Actor))
+			{
+				TextActors.Add(TextActor);
+			}
+		}
 	}
 	else
 	{
-		UGameplayStatics::GetAllActorsOfClass(GetWorld(), AMercySystemTextActor::StaticClass(), TextActors);
+		for (AMercySystemTextActor* Actor : TActorRange<AMercySystemTextActor>(GetWorld()))
+		{
+			TextActors.Add(Actor);
+		}
 	}
 
-	for (AActor* Actor : TextActors)
+	for (AMercySystemTextActor* SystemTextActor : TextActors)
 	{
-		AMercySystemTextActor* SystemTextActor = Cast<AMercySystemTextActor>(Actor);
-
 		if (!SystemTextActor)
 		{
 			continue;

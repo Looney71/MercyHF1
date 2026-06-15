@@ -3,6 +3,7 @@
 #include "Components/LightComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
 #include "MercySystemTextActor.h"
@@ -94,21 +95,30 @@ void UMercyHelpers::ShowSystemTextByTag(
 		return;
 	}
 
-	TArray<AActor*> TextActors;
+	TArray<AMercySystemTextActor*> TextActors;
 
 	if (!Tag.IsNone())
 	{
-		UGameplayStatics::GetAllActorsWithTag(World, Tag, TextActors);
+		TArray<AActor*> TaggedActors;
+		UGameplayStatics::GetAllActorsWithTag(World, Tag, TaggedActors);
+		for (AActor* Actor : TaggedActors)
+		{
+			if (AMercySystemTextActor* TextActor = Cast<AMercySystemTextActor>(Actor))
+			{
+				TextActors.Add(TextActor);
+			}
+		}
 	}
 	else
 	{
-		UGameplayStatics::GetAllActorsOfClass(World, AMercySystemTextActor::StaticClass(), TextActors);
+		for (AMercySystemTextActor* Actor : TActorRange<AMercySystemTextActor>(World))
+		{
+			TextActors.Add(Actor);
+		}
 	}
 
-	for (AActor* Actor : TextActors)
+	for (AMercySystemTextActor* TextActor : TextActors)
 	{
-		AMercySystemTextActor* TextActor = Cast<AMercySystemTextActor>(Actor);
-
 		if (TextActor)
 		{
 			TextActor->ShowTypewriterMessage(Message, CharacterIntervalSeconds, AutoHideAfterSeconds);
