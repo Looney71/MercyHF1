@@ -1003,6 +1003,7 @@
 					class="shrink-0 rounded p-1 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
 					onclick={toggleSidebar}
 					title={sidebarOpen ? $t('hide_sidebar') : $t('show_sidebar')}
+					aria-label={sidebarOpen ? $t('hide_sidebar') : $t('show_sidebar')}
 				>
 					<Icon icon={SidebarLeftIcon} size={16} strokeWidth={1.5} />
 				</button>
@@ -1021,6 +1022,7 @@
 						class="shrink-0 rounded p-0.5 text-muted-foreground hover:text-foreground"
 						onclick={handleUnsplit}
 						title="Close split panes"
+						aria-label="Close split panes"
 					>
 						<Icon icon={Cancel01Icon} size={14} strokeWidth={1.5} />
 					</button>
@@ -1030,11 +1032,12 @@
 						class="shrink-0 rounded p-0.5 text-muted-foreground hover:text-foreground"
 						onclick={handleSplitPane}
 						title="Split pane"
+						aria-label="Split pane"
 					>
 						<Icon icon={LayoutLeftIcon} size={16} strokeWidth={1.5} />
 					</button>
 				{/if}
-				<button class="shrink-0 rounded p-0.5 text-muted-foreground hover:text-foreground">
+				<button class="shrink-0 rounded p-0.5 text-muted-foreground hover:text-foreground" aria-label="More options">
 					<Icon icon={MoreHorizontalIcon} size={16} strokeWidth={1.5} />
 				</button>
 			</div>
