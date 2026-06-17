@@ -1,4 +1,5 @@
 #include "MercyDoorController.h"
+#include "EngineUtils.h"
 
 #include "Components/BoxComponent.h"
 #include "Components/SceneComponent.h"
@@ -200,10 +201,8 @@ void AMercyDoorController::CacheTargetDoor()
 		return;
 	}
 
-	TArray<AActor*> AllActors;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AActor::StaticClass(), AllActors);
-
-	for (AActor* Actor : AllActors)
+	// Optimization: Using TActorRange to iterate without allocating a TArray heap copy
+	for (AActor* Actor : TActorRange<AActor>(GetWorld()))
 	{
 		if (!Actor || Actor == this)
 		{

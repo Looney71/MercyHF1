@@ -1,4 +1,5 @@
 #include "MercyLightFlicker.h"
+#include "EngineUtils.h"
 
 #include "Components/LightComponent.h"
 #include "Engine/Engine.h"
@@ -83,10 +84,8 @@ void AMercyLightFlicker::CacheTargetLights()
 {
 	TargetLightActors.Empty();
 
-	TArray<AActor*> AllActors;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AActor::StaticClass(), AllActors);
-
-	for (AActor* Actor : AllActors)
+	// Optimization: Using TActorRange to iterate without allocating a TArray heap copy
+	for (AActor* Actor : TActorRange<AActor>(GetWorld()))
 	{
 		if (ActorMatchesTarget(Actor))
 		{

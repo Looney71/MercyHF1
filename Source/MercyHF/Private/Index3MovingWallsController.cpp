@@ -1,4 +1,5 @@
 #include "Index3MovingWallsController.h"
+#include "EngineUtils.h"
 
 #include "Engine/Engine.h"
 #include "Kismet/GameplayStatics.h"
@@ -43,12 +44,8 @@ void AIndex3MovingWallsController::CacheWallActors()
 
 	DebugMessage(TEXT("=== INDEX-3 WALL CACHING START ==="), FColor::White, 8.0f);
 
-	TArray<AActor*> AllActors;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AActor::StaticClass(), AllActors);
-
-	DebugMessage(FString::Printf(TEXT("Total actors in level: %d"), AllActors.Num()), FColor::White, 6.0f);
-
-	for (AActor* Actor : AllActors)
+	// Optimization: Using TActorRange to iterate without allocating a TArray heap copy
+	for (AActor* Actor : TActorRange<AActor>(GetWorld()))
 	{
 		if (!Actor)
 		{

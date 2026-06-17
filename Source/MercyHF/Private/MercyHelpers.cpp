@@ -1,4 +1,5 @@
 #include "MercyHelpers.h"
+#include "EngineUtils.h"
 
 #include "Components/LightComponent.h"
 #include "Engine/Engine.h"
@@ -94,24 +95,30 @@ void UMercyHelpers::ShowSystemTextByTag(
 		return;
 	}
 
-	TArray<AActor*> TextActors;
-
 	if (!Tag.IsNone())
 	{
+		TArray<AActor*> TextActors;
 		UGameplayStatics::GetAllActorsWithTag(World, Tag, TextActors);
+
+		for (AActor* Actor : TextActors)
+		{
+			AMercySystemTextActor* TextActor = Cast<AMercySystemTextActor>(Actor);
+
+			if (TextActor)
+			{
+				TextActor->ShowTypewriterMessage(Message, CharacterIntervalSeconds, AutoHideAfterSeconds);
+			}
+		}
 	}
 	else
 	{
-		UGameplayStatics::GetAllActorsOfClass(World, AMercySystemTextActor::StaticClass(), TextActors);
-	}
-
-	for (AActor* Actor : TextActors)
-	{
-		AMercySystemTextActor* TextActor = Cast<AMercySystemTextActor>(Actor);
-
-		if (TextActor)
+		// Optimization: Using TActorRange to iterate without allocating a TArray heap copy
+		for (AMercySystemTextActor* TextActor : TActorRange<AMercySystemTextActor>(World))
 		{
-			TextActor->ShowTypewriterMessage(Message, CharacterIntervalSeconds, AutoHideAfterSeconds);
+			if (TextActor)
+			{
+				TextActor->ShowTypewriterMessage(Message, CharacterIntervalSeconds, AutoHideAfterSeconds);
+			}
 		}
 	}
 }
