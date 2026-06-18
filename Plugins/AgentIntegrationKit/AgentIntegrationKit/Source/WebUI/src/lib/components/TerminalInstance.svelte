@@ -2,6 +2,7 @@
 	import { onMount, onDestroy, tick } from 'svelte';
 	import { Terminal, type ITerminalAddon } from '@xterm/xterm';
 	import { WebLinksAddon } from '@xterm/addon-web-links';
+	import { t } from '$lib/i18n.js';
 	import {
 		startTerminal,
 		writeTerminal,
@@ -256,6 +257,7 @@
 				type="button"
 				class="rounded px-2 py-0.5 text-[10px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
 				onclick={restartTerminal}
+				aria-label={$t('restart_terminal')}
 			>
 				Restart
 			</button>
