@@ -3,6 +3,7 @@
 #include "Components/LightComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
 #include "MercySystemTextActor.h"
@@ -102,7 +103,10 @@ void UMercyHelpers::ShowSystemTextByTag(
 	}
 	else
 	{
-		UGameplayStatics::GetAllActorsOfClass(World, AMercySystemTextActor::StaticClass(), TextActors);
+		for (AMercySystemTextActor* SystemTextActor : TActorRange<AMercySystemTextActor>(World))
+		{
+			TextActors.Add(SystemTextActor);
+		}
 	}
 
 	for (AActor* Actor : TextActors)
