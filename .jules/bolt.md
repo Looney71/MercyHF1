@@ -1,0 +1,3 @@
+## 2024-05-17 - Avoid TArray allocations with TActorRange
+**Learning:** Using `UGameplayStatics::GetAllActorsOfClass` allocates and populates a new `TArray` on the heap, which is inefficient, especially when querying actors in a hot path or during expensive initializations. `TActorRange<T>(GetWorld())` provides a zero-allocation iterator over actors of a specific class.
+**Action:** Prefer `TActorRange<T>(GetWorld())` for iterating over actors of a specific class when the array of actors isn't needed for storage or direct manipulation. When conditionally branching between `GetAllActorsWithTag` and class iteration, extract the loop logic into a lambda to apply it efficiently to both paths.
