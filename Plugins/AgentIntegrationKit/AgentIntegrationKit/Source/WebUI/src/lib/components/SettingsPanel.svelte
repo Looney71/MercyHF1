@@ -1090,14 +1090,16 @@
 					<div class="mb-4 rounded-lg border border-border/60 bg-card p-4">
 						<div class="flex items-center justify-between">
 							<div>
-								<h3 class="text-[14px] font-medium text-foreground">Enter to send</h3>
-								<p class="mt-0.5 text-[12px] text-muted-foreground/60">
+								<h3 class="text-[14px] font-medium text-foreground" id="enter-to-send-label">Enter to send</h3>
+								<p class="mt-0.5 text-[12px] text-muted-foreground/60" id="enter-to-send-desc">
 									{$enterToSend
 										? 'Enter sends message, Shift+Enter for new line'
 										: 'Enter for new line, Cmd/Ctrl+Enter sends message'}
 								</p>
 							</div>
 							<button
+								aria-labelledby="enter-to-send-label"
+								aria-describedby="enter-to-send-desc"
 								role="switch"
 								aria-checked={$enterToSend}
 								class="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors {$enterToSend ? 'bg-[var(--ue-accent)]' : 'bg-muted-foreground/30'}"
