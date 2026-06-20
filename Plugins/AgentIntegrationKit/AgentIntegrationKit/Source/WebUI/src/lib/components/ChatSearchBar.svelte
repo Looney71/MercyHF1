@@ -143,6 +143,7 @@
 		{/if}
 	</span>
 	<button
+		aria-label={$t('previous_search_match')}
 		class="flex h-6 w-6 items-center justify-center rounded text-muted-foreground/60 transition-colors hover:bg-accent hover:text-foreground disabled:opacity-30"
 		onclick={goPrev}
 		disabled={matches.length === 0}
@@ -150,6 +151,7 @@
 		<Icon icon={ArrowUp01Icon} size={14} strokeWidth={2} />
 	</button>
 	<button
+		aria-label={$t('next_search_match')}
 		class="flex h-6 w-6 items-center justify-center rounded text-muted-foreground/60 transition-colors hover:bg-accent hover:text-foreground disabled:opacity-30"
 		onclick={goNext}
 		disabled={matches.length === 0}
@@ -157,6 +159,7 @@
 		<Icon icon={ArrowDown01Icon} size={14} strokeWidth={2} />
 	</button>
 	<button
+		aria-label={$t('close')}
 		class="flex h-6 w-6 items-center justify-center rounded text-muted-foreground/60 transition-colors hover:bg-accent hover:text-foreground"
 		onclick={handleClose}
 	>

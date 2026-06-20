@@ -542,6 +542,7 @@
 
 		<!-- Toggle switch -->
 		<button
+			aria-label={$t('toggle_auto_index')}
 			role="switch"
 			aria-checked={settings.autoIndex}
 			class="idx-toggle"

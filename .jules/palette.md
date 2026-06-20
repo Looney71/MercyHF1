@@ -1,0 +1,3 @@
+## 2024-05-24 - Accessibility Labels for Search Navigation
+**Learning:** Found multiple instances of icon-only buttons lacking `aria-label`s, particularly in custom search bar components (e.g., `ChatSearchBar.svelte`) and settings panels (`SettingsPanel.svelte`). This pattern hurts screen reader accessibility. Also noticed `role="switch"` elements missing associated `aria-labelledby` or `aria-describedby` when paired with custom text labels, causing screen readers to announce the switch without the context of what it toggles.
+**Action:** Always add explicit `aria-label` properties referencing i18n keys to icon-only buttons. For `role="switch"` inputs, use `aria-labelledby` or `aria-describedby` pointing to the `id` of the descriptive text blocks.
