@@ -129,11 +129,12 @@
 		bind:value={query}
 		oninput={handleInput}
 		onkeydown={handleKeydown}
+		aria-label={$t('search_in_chat')}
 		placeholder={$t('search_in_chat')}
 		spellcheck="false"
 		class="w-[200px] bg-transparent px-1.5 text-[13px] text-foreground placeholder:text-muted-foreground/50 focus:outline-none"
 	/>
-	<span class="min-w-[60px] text-center text-[11px] text-muted-foreground/60">
+	<span class="min-w-[60px] text-center text-[11px] text-muted-foreground/60" aria-live="polite">
 		{#if query.trim()}
 			{#if matches.length > 0}
 				{$t('n_of_m_matches', { n: currentIndex + 1, m: matches.length })}
@@ -143,6 +144,8 @@
 		{/if}
 	</span>
 	<button
+		aria-label={$t('search_previous')}
+		title={$t('search_previous')}
 		class="flex h-6 w-6 items-center justify-center rounded text-muted-foreground/60 transition-colors hover:bg-accent hover:text-foreground disabled:opacity-30"
 		onclick={goPrev}
 		disabled={matches.length === 0}
@@ -150,6 +153,8 @@
 		<Icon icon={ArrowUp01Icon} size={14} strokeWidth={2} />
 	</button>
 	<button
+		aria-label={$t('search_next')}
+		title={$t('search_next')}
 		class="flex h-6 w-6 items-center justify-center rounded text-muted-foreground/60 transition-colors hover:bg-accent hover:text-foreground disabled:opacity-30"
 		onclick={goNext}
 		disabled={matches.length === 0}
@@ -157,6 +162,8 @@
 		<Icon icon={ArrowDown01Icon} size={14} strokeWidth={2} />
 	</button>
 	<button
+		aria-label={$t('close_search')}
+		title={$t('close_search')}
 		class="flex h-6 w-6 items-center justify-center rounded text-muted-foreground/60 transition-colors hover:bg-accent hover:text-foreground"
 		onclick={handleClose}
 	>
