@@ -1,0 +1,3 @@
+## 2024-06-25 - [Optimize actor caching with TActorRange]
+**Learning:** Found that `UGameplayStatics::GetAllActorsOfClass` internally populates and allocates a `TArray`, which causes unnecessary heap allocations. Using `TActorRange<T>(GetWorld())` directly provides an iterator without instantiating an intermediate array, thus optimizing iterating over actors.
+**Action:** When filtering or gathering actors by class without needing the container outlive the scope, prefer `for (AActor* Actor : TActorRange<AActor>(GetWorld()))` over `GetAllActorsOfClass` to prevent unnecessary allocations. When counts are required, compute them inside the loop.
