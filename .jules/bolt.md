@@ -1,0 +1,3 @@
+## 2024-05-24 - [TActorRange over GetAllActorsOfClass]
+**Learning:** Using `UGameplayStatics::GetAllActorsOfClass` incurs a heap allocation for the resulting `TArray`, which is unnecessary if the only goal is iteration. Additionally, when refactoring to `TActorRange`, lambda functions are highly effective at preventing code duplication between conditional logic paths (e.g., iterating by Tag vs Class).
+**Action:** Default to using `TActorRange<T>(GetWorld())` for class-based actor iteration when the result array is not needed. Use lambdas to encapsulate the loop body if it must be shared with other iteration methods.
