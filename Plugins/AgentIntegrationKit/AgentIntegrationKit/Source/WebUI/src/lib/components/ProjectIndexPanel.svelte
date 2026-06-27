@@ -1,5 +1,7 @@
 <script lang="ts">
 	import Icon from '$lib/components/Icon.svelte';
+
+	const componentId = crypto.randomUUID();
 	import {
 		CheckmarkCircle02Icon,
 		AlertCircleIcon,
@@ -536,13 +538,15 @@
 <section class="idx-card px-4 py-4">
 	<div class="flex items-center justify-between">
 		<div>
-			<h3 class="text-[13px] font-medium text-foreground">{$t('auto_index_heading')}</h3>
-			<p class="mt-0.5 text-[11px] text-muted-foreground/40">{$t('auto_index_desc')}</p>
+			<h3 id={`auto-index-heading-${componentId}`} class="text-[13px] font-medium text-foreground">{$t('auto_index_heading')}</h3>
+			<p id={`auto-index-desc-${componentId}`} class="mt-0.5 text-[11px] text-muted-foreground/40">{$t('auto_index_desc')}</p>
 		</div>
 
 		<!-- Toggle switch -->
 		<button
 			role="switch"
+			aria-labelledby={`auto-index-heading-${componentId}`}
+			aria-describedby={`auto-index-desc-${componentId}`}
 			aria-checked={settings.autoIndex}
 			class="idx-toggle"
 			class:idx-toggle-on={settings.autoIndex}
