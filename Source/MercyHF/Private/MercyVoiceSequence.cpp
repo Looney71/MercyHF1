@@ -1,6 +1,7 @@
 #include "MercyVoiceSequence.h"
 
 #include "Engine/Engine.h"
+#include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 #include "MercySystemTextActor.h"
 #include "Sound/SoundBase.h"
@@ -188,40 +189,42 @@ void AMercyVoiceSequence::PlayLineSound(const FMercyVoiceLine& Line, USoundBase*
 
 void AMercyVoiceSequence::ShowLineText(const FMercyVoiceLine& Line)
 {
-	TArray<AActor*> TextActors;
+	auto ProcessActor = [Line](AActor* Actor)
+	{
+		if (AMercySystemTextActor* SystemTextActor = Cast<AMercySystemTextActor>(Actor))
+		{
+			if (Line.bUseTypewriterText)
+			{
+				SystemTextActor->ShowTypewriterMessage(
+					Line.Message,
+					Line.TypewriterInterval,
+					Line.AutoHideTextAfter
+				);
+			}
+			else
+			{
+				SystemTextActor->ShowInstantMessage(
+					Line.Message,
+					Line.AutoHideTextAfter
+				);
+			}
+		}
+	};
 
 	if (!Line.TargetSystemTextTag.IsNone())
 	{
+		TArray<AActor*> TextActors;
 		UGameplayStatics::GetAllActorsWithTag(GetWorld(), Line.TargetSystemTextTag, TextActors);
+		for (AActor* Actor : TextActors)
+		{
+			ProcessActor(Actor);
+		}
 	}
 	else
 	{
-		UGameplayStatics::GetAllActorsOfClass(GetWorld(), AMercySystemTextActor::StaticClass(), TextActors);
-	}
-
-	for (AActor* Actor : TextActors)
-	{
-		AMercySystemTextActor* SystemTextActor = Cast<AMercySystemTextActor>(Actor);
-
-		if (!SystemTextActor)
+		for (AMercySystemTextActor* Actor : TActorRange<AMercySystemTextActor>(GetWorld()))
 		{
-			continue;
-		}
-
-		if (Line.bUseTypewriterText)
-		{
-			SystemTextActor->ShowTypewriterMessage(
-				Line.Message,
-				Line.TypewriterInterval,
-				Line.AutoHideTextAfter
-			);
-		}
-		else
-		{
-			SystemTextActor->ShowInstantMessage(
-				Line.Message,
-				Line.AutoHideTextAfter
-			);
+			ProcessActor(Actor);
 		}
 	}
 }
