@@ -7,6 +7,7 @@
 #include "Kismet/GameplayStatics.h"
 #include "MercySystemTextActor.h"
 #include "Sound/SoundBase.h"
+#include "EngineUtils.h"
 
 void UMercyHelpers::SetActorsHiddenByTag(const UObject* WorldContextObject, FName Tag, bool bHidden, bool bUpdateCollision)
 {
@@ -94,24 +95,30 @@ void UMercyHelpers::ShowSystemTextByTag(
 		return;
 	}
 
-	TArray<AActor*> TextActors;
-
-	if (!Tag.IsNone())
-	{
-		UGameplayStatics::GetAllActorsWithTag(World, Tag, TextActors);
-	}
-	else
-	{
-		UGameplayStatics::GetAllActorsOfClass(World, AMercySystemTextActor::StaticClass(), TextActors);
-	}
-
-	for (AActor* Actor : TextActors)
+	auto ProcessActor = [&](AActor* Actor)
 	{
 		AMercySystemTextActor* TextActor = Cast<AMercySystemTextActor>(Actor);
 
 		if (TextActor)
 		{
 			TextActor->ShowTypewriterMessage(Message, CharacterIntervalSeconds, AutoHideAfterSeconds);
+		}
+	};
+
+	if (!Tag.IsNone())
+	{
+		TArray<AActor*> TextActors;
+		UGameplayStatics::GetAllActorsWithTag(World, Tag, TextActors);
+		for (AActor* Actor : TextActors)
+		{
+			ProcessActor(Actor);
+		}
+	}
+	else
+	{
+		for (AActor* Actor : TActorRange<AMercySystemTextActor>(World))
+		{
+			ProcessActor(Actor);
 		}
 	}
 }
