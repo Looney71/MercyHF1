@@ -1,0 +1,3 @@
+## 2024-06-28 - [Search Bar Accessibility Enhancement]
+**Learning:** For dynamic text that updates based on user interaction (like match counters in search bars: `1 of 3 matches`), it's critical to add the `aria-live="polite"` attribute so screen readers announce these updates asynchronously without interrupting the user's typing flow. Additionally, icon-only buttons need explicit `aria-label` and `title` attributes that use localized i18n keys to provide accessible tooltips and screen reader descriptions.
+**Action:** When creating or reviewing components with dynamic readouts (like search counters, loading progress, or status updates), proactively apply `aria-live` regions. For icon buttons without text, strictly verify the presence of translated `aria-label` tags.
