@@ -1,0 +1,3 @@
+## 2024-05-14 - TActorRange vs GetAllActorsOfClass
+**Learning:** In Unreal Engine C++, replacing `UGameplayStatics::GetAllActorsOfClass` with `TActorRange<T>(GetWorld())` eliminates a large heap allocation (the `TArray`) and skips an unnecessary iteration pass. However, when doing this, logic that depends on `TArray::Num()` (like debug messages printing total actor count) must be removed, and lambdas are highly effective for keeping the loop body clean when conditional branching (e.g. searching by class vs tag) is necessary.
+**Action:** Always prefer `TActorRange` for full-level actor iteration unless an explicitly populated array is required for sorting or deferred processing. Extract shared loop logic into lambdas when standardizing iteration methods.
