@@ -1,6 +1,7 @@
 #include "MercyVoiceSequence.h"
 
 #include "Engine/Engine.h"
+#include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 #include "MercySystemTextActor.h"
 #include "Sound/SoundBase.h"
@@ -188,24 +189,10 @@ void AMercyVoiceSequence::PlayLineSound(const FMercyVoiceLine& Line, USoundBase*
 
 void AMercyVoiceSequence::ShowLineText(const FMercyVoiceLine& Line)
 {
-	TArray<AActor*> TextActors;
-
-	if (!Line.TargetSystemTextTag.IsNone())
-	{
-		UGameplayStatics::GetAllActorsWithTag(GetWorld(), Line.TargetSystemTextTag, TextActors);
-	}
-	else
-	{
-		UGameplayStatics::GetAllActorsOfClass(GetWorld(), AMercySystemTextActor::StaticClass(), TextActors);
-	}
-
-	for (AActor* Actor : TextActors)
-	{
-		AMercySystemTextActor* SystemTextActor = Cast<AMercySystemTextActor>(Actor);
-
+	auto ProcessActor = [&](AMercySystemTextActor* SystemTextActor) {
 		if (!SystemTextActor)
 		{
-			continue;
+			return;
 		}
 
 		if (Line.bUseTypewriterText)
@@ -222,6 +209,24 @@ void AMercyVoiceSequence::ShowLineText(const FMercyVoiceLine& Line)
 				Line.Message,
 				Line.AutoHideTextAfter
 			);
+		}
+	};
+
+	if (!Line.TargetSystemTextTag.IsNone())
+	{
+		TArray<AActor*> TextActors;
+		UGameplayStatics::GetAllActorsWithTag(GetWorld(), Line.TargetSystemTextTag, TextActors);
+		for (AActor* Actor : TextActors)
+		{
+			ProcessActor(Cast<AMercySystemTextActor>(Actor));
+		}
+	}
+	else
+	{
+		// Performance: Replaced UGameplayStatics::GetAllActorsOfClass with TActorRange to avoid TArray heap allocations
+		for (AMercySystemTextActor* SystemTextActor : TActorRange<AMercySystemTextActor>(GetWorld()))
+		{
+			ProcessActor(SystemTextActor);
 		}
 	}
 }
