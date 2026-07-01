@@ -813,7 +813,7 @@
 							></textarea>
 							<div class="flex items-center justify-between px-3 pb-2.5">
 								<div class="flex items-center gap-1.5">
-									<button class="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground" onclick={pickAttachments} title={$t('attach_file')}>
+									<button class="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground" onclick={pickAttachments} aria-label={$t('attach_file')} title={$t('attach_file')}>
 										<Icon icon={Add01Icon} size={18} strokeWidth={1.5} />
 									</button>
 									<!-- Model picker -->
@@ -890,7 +890,7 @@
 											class="flex h-8 w-8 items-center justify-center rounded-full bg-red-500/90 text-white transition-all hover:bg-red-500 hover:scale-105 active:scale-95"
 											style="box-shadow: 0 0 10px rgba(220,80,40,0.3);"
 											onclick={handleCancel}
-											title={$t('stop_generating')}
+											aria-label={$t('stop_generating')} title={$t('stop_generating')}
 										>
 											<Icon icon={StopIcon} size={16} strokeWidth={2.5} />
 										</button>
@@ -900,6 +900,8 @@
 											style={canSend ? 'background: var(--ue-accent); box-shadow: 0 0 12px rgba(50,130,230,0.35);' : ''}
 											onclick={handleSend}
 											disabled={!canSend}
+											aria-label={$t('send_message')}
+											title={$t('send_message')}
 										>
 											<Icon icon={ArrowUp01Icon} size={18} strokeWidth={2.5} />
 										</button>
