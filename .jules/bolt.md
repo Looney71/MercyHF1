@@ -1,0 +1,3 @@
+## 2024-05-24 - Replace UGameplayStatics::GetAllActorsOfClass with TActorRange
+**Learning:** Using `UGameplayStatics::GetAllActorsOfClass` in Unreal Engine populates a `TArray`, which causes an unnecessary heap allocation when you only need to iterate over the actors. `TActorRange<T>(GetWorld())` (requires `#include "EngineUtils.h"`) allows for allocation-free iteration.
+**Action:** Prefer `TActorRange` in range-based for loops instead of `GetAllActorsOfClass` when you don't need the array itself (like calling `.Num()`). When conditional logic splits between `GetAllActorsWithTag` (which still requires a TArray) and class enumeration, use a lambda for the inner loop body to keep the code clean and prevent duplication.

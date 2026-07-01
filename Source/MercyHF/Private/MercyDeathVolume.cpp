@@ -6,6 +6,7 @@
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
 #include "MercyProtocolComponent.h"
+#include "EngineUtils.h"
 #include "MercyRespawnComponent.h"
 #include "MercySystemTextActor.h"
 #include "Sound/SoundBase.h"
@@ -138,24 +139,28 @@ void AMercyDeathVolume::RespawnActor(AActor* VictimActor)
 
 void AMercyDeathVolume::ShowDeathText()
 {
-	TArray<AActor*> TextActors;
-
-	if (!SystemTextTag.IsNone())
+	auto ProcessActor = [&](AMercySystemTextActor* SystemTextActor)
 	{
-		UGameplayStatics::GetAllActorsWithTag(GetWorld(), SystemTextTag, TextActors);
-	}
-	else
-	{
-		UGameplayStatics::GetAllActorsOfClass(GetWorld(), AMercySystemTextActor::StaticClass(), TextActors);
-	}
-
-	for (AActor* Actor : TextActors)
-	{
-		AMercySystemTextActor* SystemTextActor = Cast<AMercySystemTextActor>(Actor);
-
 		if (SystemTextActor)
 		{
 			SystemTextActor->ShowTypewriterMessage(DeathMessage, 0.035f, 5.0f);
+		}
+	};
+
+	if (!SystemTextTag.IsNone())
+	{
+		TArray<AActor*> TextActors;
+		UGameplayStatics::GetAllActorsWithTag(GetWorld(), SystemTextTag, TextActors);
+		for (AActor* Actor : TextActors)
+		{
+			ProcessActor(Cast<AMercySystemTextActor>(Actor));
+		}
+	}
+	else
+	{
+		for (AMercySystemTextActor* SystemTextActor : TActorRange<AMercySystemTextActor>(GetWorld()))
+		{
+			ProcessActor(SystemTextActor);
 		}
 	}
 }
