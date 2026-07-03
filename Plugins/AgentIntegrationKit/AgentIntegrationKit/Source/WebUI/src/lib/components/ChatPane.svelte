@@ -683,7 +683,7 @@
 			<div class="flex h-7 shrink-0 items-center justify-between border-b border-border/40 px-3 text-[11px]">
 				<div class="flex items-center gap-1.5 min-w-0">
 					{#if needsAttention}
-						<span class="h-2 w-2 shrink-0 rounded-full bg-amber-500 animate-pulse" title="Needs permission"></span>
+						<span class="h-2 w-2 shrink-0 rounded-full bg-amber-500 animate-pulse" title="Needs permission" aria-label="Needs permission"></span>
 					{:else if isWorking}
 						<span class="h-2 w-2 shrink-0 rounded-full bg-blue-500 animate-pulse"></span>
 					{/if}
@@ -813,7 +813,7 @@
 							></textarea>
 							<div class="flex items-center justify-between px-3 pb-2.5">
 								<div class="flex items-center gap-1.5">
-									<button class="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground" onclick={pickAttachments} title={$t('attach_file')}>
+									<button class="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground" onclick={pickAttachments} title={$t('attach_file')} aria-label={$t("attach_file")}>
 										<Icon icon={Add01Icon} size={18} strokeWidth={1.5} />
 									</button>
 									<!-- Model picker -->
@@ -891,6 +891,7 @@
 											style="box-shadow: 0 0 10px rgba(220,80,40,0.3);"
 											onclick={handleCancel}
 											title={$t('stop_generating')}
+											aria-label={$t("stop_generating")}
 										>
 											<Icon icon={StopIcon} size={16} strokeWidth={2.5} />
 										</button>
@@ -900,6 +901,8 @@
 											style={canSend ? 'background: var(--ue-accent); box-shadow: 0 0 12px rgba(50,130,230,0.35);' : ''}
 											onclick={handleSend}
 											disabled={!canSend}
+											aria-label={$t("ready_to_send")}
+											title={$t("ready_to_send")}
 										>
 											<Icon icon={ArrowUp01Icon} size={18} strokeWidth={2.5} />
 										</button>

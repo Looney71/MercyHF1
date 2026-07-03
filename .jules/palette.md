@@ -1,0 +1,3 @@
+## 2024-07-03 - [Missing ARIA labels on Icon-only buttons]
+**Learning:** Found several components using `<button>` with a `title` attribute for tooltips (often translated) but missing the `aria-label` equivalent, leading to unannounced or generic buttons for screen readers. This applied specifically to icon-only buttons such as "Copy", "Attach file", "Stop generating", "Send message", and various status indicator span elements that behave like tooltips.
+**Action:** When creating icon-only buttons with `title` attributes, consistently map that same value to the `aria-label` attribute (e.g. `title={$t("send")} aria-label={$t("send")}`) to ensure screen readers correctly read out the tooltip intent.

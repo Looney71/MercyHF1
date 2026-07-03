@@ -377,7 +377,7 @@
 		<button
 			class="flex items-center justify-center h-5 w-5 rounded text-muted-foreground/50 transition-colors hover:text-muted-foreground hover:bg-sidebar-accent/60"
 			onclick={handleRefresh}
-			title={$t('refresh_session_list')}
+			title={$t('refresh_session_list')} aria-label={$t("refresh_session_list")}
 		>
 			<Icon
 				icon={ReloadIcon}
@@ -494,11 +494,11 @@
 								{/if}
 									<span class="flex items-center gap-1.5 ml-1 shrink-0">
 								{#if $sessionsNeedingAttention.has(session.sessionId) && $currentSessionId !== session.sessionId}
-									<span class="h-2 w-2 shrink-0 rounded-full bg-amber-500 animate-pulse" title="Needs permission approval"></span>
+									<span class="h-2 w-2 shrink-0 rounded-full bg-amber-500 animate-pulse" title="Needs permission approval" aria-label="Needs permission approval"></span>
 								{:else if sessionStatus === 'working'}
-											<span class="h-2 w-2 shrink-0 rounded-full bg-blue-500 animate-pulse" title={$t('working')}></span>
+											<span class="h-2 w-2 shrink-0 rounded-full bg-blue-500 animate-pulse" title={$t('working')} aria-label={$t("working")}></span>
 										{:else if sessionStatus === 'finished'}
-											<span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500 transition-opacity" title={$t('finished')}></span>
+											<span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500 transition-opacity" title={$t('finished')} aria-label={$t("finished")}></span>
 										{/if}
 										<span class="text-[11px] text-muted-foreground">{formatTimeAgo(session.lastModifiedAt)}</span>
 									</span>
