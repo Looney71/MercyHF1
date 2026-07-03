@@ -179,7 +179,7 @@
 		<button
 			class="mt-2 shrink-0 rounded p-1 text-muted-foreground/0 transition-colors group-hover/msg:text-muted-foreground/40 hover:!text-muted-foreground"
 			onclick={handleCopy}
-			title="Copy"
+			title="Copy" aria-label="Copy"
 		>
 			<Icon icon={copied ? CheckmarkCircle02Icon : Copy01Icon} size={14} strokeWidth={1.5} />
 		</button>
@@ -272,7 +272,7 @@
 					<button
 						class="rounded p-1 text-muted-foreground/0 transition-colors group-hover/msg:text-muted-foreground/40 hover:!text-muted-foreground"
 						onclick={handleCopy}
-						title="Copy"
+						title="Copy" aria-label="Copy"
 					>
 						<Icon icon={copied ? CheckmarkCircle02Icon : Copy01Icon} size={14} strokeWidth={1.5} />
 					</button>
