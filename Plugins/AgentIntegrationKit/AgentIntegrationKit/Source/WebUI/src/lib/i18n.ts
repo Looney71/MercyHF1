@@ -92,6 +92,8 @@ const translations: Record<Locale, TranslationMap> = {
 		search_sessions_placeholder: 'Search sessions...',
 		no_matching_sessions: 'No matching sessions',
 		search_in_chat: 'Search in chat',
+		previous_match: 'Previous match',
+		next_match: 'Next match',
 		n_of_m_matches: (params) => `${params?.n || 0} of ${params?.m || 0}`,
 		no_matches: 'No matches',
 		retry_loading: 'Retry loading',
