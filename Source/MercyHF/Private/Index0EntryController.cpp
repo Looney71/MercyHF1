@@ -4,6 +4,7 @@
 #include "Components/TextRenderComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/Engine.h"
+#include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 #include "MercySystemTextActor.h"
 #include "Sound/SoundBase.h"
@@ -85,23 +86,20 @@ void AIndex0EntryController::CacheEntryActors()
 
 	DebugMessage(TEXT("=== INDEX-0 ACTOR CACHING START ==="), FColor::White, 8.0f);
 
-	TArray<AActor*> AllActors;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AActor::StaticClass(), AllActors);
-
-	DebugMessage(FString::Printf(TEXT("Total actors in level: %d"), AllActors.Num()), FColor::White, 6.0f);
-
 	// Track what we find for detailed reporting
 	int32 MainLightsByTag = 0, MainLightsByName = 0;
 	int32 RedLightsByTag = 0, RedLightsByName = 0;
 	int32 WarningTextsByTag = 0, WarningTextsByName = 0;
 	int32 PathRevealsByTag = 0, PathRevealsByName = 0;
 
-	for (AActor* Actor : AllActors)
+	if (GetWorld())
 	{
-		if (!Actor)
+		for (AActor* Actor : TActorRange<AActor>(GetWorld()))
 		{
-			continue;
-		}
+			if (!Actor)
+			{
+				continue;
+			}
 
 		// Check main lights with detailed tracking
 		if (ActorMatches(Actor, MainLightTag, TEXT("L_Entry_Main")))
@@ -151,19 +149,20 @@ void AIndex0EntryController::CacheEntryActors()
 			}
 		}
 
-		// Check path reveal with detailed tracking
-		if (ActorMatches(Actor, PathRevealTag, TEXT("Entry_Path")))
-		{
-			PathRevealActors.Add(Actor);
-			if (Actor->ActorHasTag(PathRevealTag))
+			// Check path reveal with detailed tracking
+			if (ActorMatches(Actor, PathRevealTag, TEXT("Entry_Path")))
 			{
-				PathRevealsByTag++;
-				DebugMessage(FString::Printf(TEXT("Path reveal found by TAG: %s"), *Actor->GetName()), FColor::Green, 6.0f);
-			}
-			else
-			{
-				PathRevealsByName++;
-				DebugMessage(FString::Printf(TEXT("Path reveal found by NAME: %s"), *Actor->GetName()), FColor::Yellow, 6.0f);
+				PathRevealActors.Add(Actor);
+				if (Actor->ActorHasTag(PathRevealTag))
+				{
+					PathRevealsByTag++;
+					DebugMessage(FString::Printf(TEXT("Path reveal found by TAG: %s"), *Actor->GetName()), FColor::Green, 6.0f);
+				}
+				else
+				{
+					PathRevealsByName++;
+					DebugMessage(FString::Printf(TEXT("Path reveal found by NAME: %s"), *Actor->GetName()), FColor::Yellow, 6.0f);
+				}
 			}
 		}
 	}
