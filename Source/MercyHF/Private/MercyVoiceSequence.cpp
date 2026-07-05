@@ -5,6 +5,7 @@
 #include "MercySystemTextActor.h"
 #include "Sound/SoundBase.h"
 #include "TimerManager.h"
+#include "EngineUtils.h"
 
 AMercyVoiceSequence::AMercyVoiceSequence()
 {
@@ -188,24 +189,17 @@ void AMercyVoiceSequence::PlayLineSound(const FMercyVoiceLine& Line, USoundBase*
 
 void AMercyVoiceSequence::ShowLineText(const FMercyVoiceLine& Line)
 {
-	TArray<AActor*> TextActors;
-
-	if (!Line.TargetSystemTextTag.IsNone())
+	UWorld* World = GetWorld();
+	if (!World)
 	{
-		UGameplayStatics::GetAllActorsWithTag(GetWorld(), Line.TargetSystemTextTag, TextActors);
-	}
-	else
-	{
-		UGameplayStatics::GetAllActorsOfClass(GetWorld(), AMercySystemTextActor::StaticClass(), TextActors);
+		return;
 	}
 
-	for (AActor* Actor : TextActors)
+	auto ProcessTextActor = [&Line](AMercySystemTextActor* SystemTextActor)
 	{
-		AMercySystemTextActor* SystemTextActor = Cast<AMercySystemTextActor>(Actor);
-
 		if (!SystemTextActor)
 		{
-			continue;
+			return;
 		}
 
 		if (Line.bUseTypewriterText)
@@ -222,6 +216,23 @@ void AMercyVoiceSequence::ShowLineText(const FMercyVoiceLine& Line)
 				Line.Message,
 				Line.AutoHideTextAfter
 			);
+		}
+	};
+
+	if (!Line.TargetSystemTextTag.IsNone())
+	{
+		TArray<AActor*> TextActors;
+		UGameplayStatics::GetAllActorsWithTag(World, Line.TargetSystemTextTag, TextActors);
+		for (AActor* Actor : TextActors)
+		{
+			ProcessTextActor(Cast<AMercySystemTextActor>(Actor));
+		}
+	}
+	else
+	{
+		for (AMercySystemTextActor* Actor : TActorRange<AMercySystemTextActor>(World))
+		{
+			ProcessTextActor(Actor);
 		}
 	}
 }
