@@ -5,6 +5,7 @@
 #include "Engine/Engine.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
+#include "EngineUtils.h"
 
 AMercyDoorController::AMercyDoorController()
 {
@@ -200,39 +201,39 @@ void AMercyDoorController::CacheTargetDoor()
 		return;
 	}
 
-	TArray<AActor*> AllActors;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AActor::StaticClass(), AllActors);
-
-	for (AActor* Actor : AllActors)
+	if (UWorld* World = GetWorld())
 	{
-		if (!Actor || Actor == this)
+		for (AActor* Actor : TActorRange<AActor>(World))
 		{
-			continue;
-		}
+			if (!Actor || Actor == this)
+			{
+				continue;
+			}
 
-		if (!TargetDoorTag.IsNone() && Actor->ActorHasTag(TargetDoorTag))
-		{
-			TargetDoorActor = Actor;
-			return;
-		}
+			if (!TargetDoorTag.IsNone() && Actor->ActorHasTag(TargetDoorTag))
+			{
+				TargetDoorActor = Actor;
+				return;
+			}
 
-		const FString ActorName = Actor->GetName();
+			const FString ActorName = Actor->GetName();
 
-		if (!TargetDoorNameContains.IsEmpty() && ActorName.Contains(TargetDoorNameContains))
-		{
-			TargetDoorActor = Actor;
-			return;
-		}
+			if (!TargetDoorNameContains.IsEmpty() && ActorName.Contains(TargetDoorNameContains))
+			{
+				TargetDoorActor = Actor;
+				return;
+			}
 
 #if WITH_EDITOR
-		const FString ActorEditorLabel = Actor->GetActorLabel();
+			const FString ActorEditorLabel = Actor->GetActorLabel();
 
-		if (!TargetDoorNameContains.IsEmpty() && ActorEditorLabel.Contains(TargetDoorNameContains))
-		{
-			TargetDoorActor = Actor;
-			return;
-		}
+			if (!TargetDoorNameContains.IsEmpty() && ActorEditorLabel.Contains(TargetDoorNameContains))
+			{
+				TargetDoorActor = Actor;
+				return;
+			}
 #endif
+		}
 	}
 }
 

@@ -10,6 +10,7 @@
 #include "MercySystemTextActor.h"
 #include "Sound/SoundBase.h"
 #include "TimerManager.h"
+#include "EngineUtils.h"
 
 AMercyDeathVolume::AMercyDeathVolume()
 {
@@ -138,24 +139,34 @@ void AMercyDeathVolume::RespawnActor(AActor* VictimActor)
 
 void AMercyDeathVolume::ShowDeathText()
 {
-	TArray<AActor*> TextActors;
-
-	if (!SystemTextTag.IsNone())
+	UWorld* World = GetWorld();
+	if (!World)
 	{
-		UGameplayStatics::GetAllActorsWithTag(GetWorld(), SystemTextTag, TextActors);
-	}
-	else
-	{
-		UGameplayStatics::GetAllActorsOfClass(GetWorld(), AMercySystemTextActor::StaticClass(), TextActors);
+		return;
 	}
 
-	for (AActor* Actor : TextActors)
+	auto ProcessTextActor = [this](AMercySystemTextActor* SystemTextActor)
 	{
-		AMercySystemTextActor* SystemTextActor = Cast<AMercySystemTextActor>(Actor);
-
 		if (SystemTextActor)
 		{
 			SystemTextActor->ShowTypewriterMessage(DeathMessage, 0.035f, 5.0f);
+		}
+	};
+
+	if (!SystemTextTag.IsNone())
+	{
+		TArray<AActor*> TextActors;
+		UGameplayStatics::GetAllActorsWithTag(World, SystemTextTag, TextActors);
+		for (AActor* Actor : TextActors)
+		{
+			ProcessTextActor(Cast<AMercySystemTextActor>(Actor));
+		}
+	}
+	else
+	{
+		for (AMercySystemTextActor* Actor : TActorRange<AMercySystemTextActor>(World))
+		{
+			ProcessTextActor(Actor);
 		}
 	}
 }

@@ -1,6 +1,7 @@
 #include "Index3MovingWallsController.h"
 
 #include "Engine/Engine.h"
+#include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
 #include "MercyHelpers.h"
 #include "Sound/SoundBase.h"
@@ -43,51 +44,49 @@ void AIndex3MovingWallsController::CacheWallActors()
 
 	DebugMessage(TEXT("=== INDEX-3 WALL CACHING START ==="), FColor::White, 8.0f);
 
-	TArray<AActor*> AllActors;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AActor::StaticClass(), AllActors);
-
-	DebugMessage(FString::Printf(TEXT("Total actors in level: %d"), AllActors.Num()), FColor::White, 6.0f);
-
-	for (AActor* Actor : AllActors)
+	if (UWorld* World = GetWorld())
 	{
-		if (!Actor)
+		for (AActor* Actor : TActorRange<AActor>(World))
 		{
-			continue;
-		}
+			if (!Actor)
+			{
+				continue;
+			}
 
-		// Cache left walls
-		if (ActorMatches(Actor, LeftWallsTag, TEXT("LeftWall")))
-		{
-			LeftWallActors.Add(Actor);
-			DebugMessage(FString::Printf(TEXT("Left wall found: %s"), *Actor->GetName()), FColor::Green, 6.0f);
-		}
+			// Cache left walls
+			if (ActorMatches(Actor, LeftWallsTag, TEXT("LeftWall")))
+			{
+				LeftWallActors.Add(Actor);
+				DebugMessage(FString::Printf(TEXT("Left wall found: %s"), *Actor->GetName()), FColor::Green, 6.0f);
+			}
 
-		// Cache right walls
-		if (ActorMatches(Actor, RightWallsTag, TEXT("RightWall")))
-		{
-			RightWallActors.Add(Actor);
-			DebugMessage(FString::Printf(TEXT("Right wall found: %s"), *Actor->GetName()), FColor::Green, 6.0f);
-		}
+			// Cache right walls
+			if (ActorMatches(Actor, RightWallsTag, TEXT("RightWall")))
+			{
+				RightWallActors.Add(Actor);
+				DebugMessage(FString::Printf(TEXT("Right wall found: %s"), *Actor->GetName()), FColor::Green, 6.0f);
+			}
 
-		// Cache corridor walls
-		if (ActorMatches(Actor, CorridorWallsTag, TEXT("CorridorWall")))
-		{
-			CorridorWallActors.Add(Actor);
-			DebugMessage(FString::Printf(TEXT("Corridor wall found: %s"), *Actor->GetName()), FColor::Green, 6.0f);
-		}
+			// Cache corridor walls
+			if (ActorMatches(Actor, CorridorWallsTag, TEXT("CorridorWall")))
+			{
+				CorridorWallActors.Add(Actor);
+				DebugMessage(FString::Printf(TEXT("Corridor wall found: %s"), *Actor->GetName()), FColor::Green, 6.0f);
+			}
 
-		// Cache fake walls
-		if (ActorMatches(Actor, FakeWallsTag, TEXT("FakeWall")))
-		{
-			FakeWallActors.Add(Actor);
-			DebugMessage(FString::Printf(TEXT("Fake wall found: %s"), *Actor->GetName()), FColor::Green, 6.0f);
-		}
+			// Cache fake walls
+			if (ActorMatches(Actor, FakeWallsTag, TEXT("FakeWall")))
+			{
+				FakeWallActors.Add(Actor);
+				DebugMessage(FString::Printf(TEXT("Fake wall found: %s"), *Actor->GetName()), FColor::Green, 6.0f);
+			}
 
-		// Cache path lights
-		if (ActorMatches(Actor, PathLightsTag, TEXT("PathLight")))
-		{
-			PathLightActors.Add(Actor);
-			DebugMessage(FString::Printf(TEXT("Path light found: %s"), *Actor->GetName()), FColor::Green, 6.0f);
+			// Cache path lights
+			if (ActorMatches(Actor, PathLightsTag, TEXT("PathLight")))
+			{
+				PathLightActors.Add(Actor);
+				DebugMessage(FString::Printf(TEXT("Path light found: %s"), *Actor->GetName()), FColor::Green, 6.0f);
+			}
 		}
 	}
 

@@ -4,6 +4,7 @@
 #include "Engine/Engine.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "EngineUtils.h"
 
 AMercyLightFlicker::AMercyLightFlicker()
 {
@@ -83,14 +84,14 @@ void AMercyLightFlicker::CacheTargetLights()
 {
 	TargetLightActors.Empty();
 
-	TArray<AActor*> AllActors;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AActor::StaticClass(), AllActors);
-
-	for (AActor* Actor : AllActors)
+	if (UWorld* World = GetWorld())
 	{
-		if (ActorMatchesTarget(Actor))
+		for (AActor* Actor : TActorRange<AActor>(World))
 		{
-			TargetLightActors.Add(Actor);
+			if (ActorMatchesTarget(Actor))
+			{
+				TargetLightActors.Add(Actor);
+			}
 		}
 	}
 

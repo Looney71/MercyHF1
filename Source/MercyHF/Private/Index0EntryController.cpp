@@ -8,6 +8,7 @@
 #include "MercySystemTextActor.h"
 #include "Sound/SoundBase.h"
 #include "TimerManager.h"
+#include "EngineUtils.h"
 #include "MercyHelpers.h"
 
 AIndex0EntryController::AIndex0EntryController()
@@ -85,85 +86,83 @@ void AIndex0EntryController::CacheEntryActors()
 
 	DebugMessage(TEXT("=== INDEX-0 ACTOR CACHING START ==="), FColor::White, 8.0f);
 
-	TArray<AActor*> AllActors;
-	UGameplayStatics::GetAllActorsOfClass(GetWorld(), AActor::StaticClass(), AllActors);
-
-	DebugMessage(FString::Printf(TEXT("Total actors in level: %d"), AllActors.Num()), FColor::White, 6.0f);
-
 	// Track what we find for detailed reporting
 	int32 MainLightsByTag = 0, MainLightsByName = 0;
 	int32 RedLightsByTag = 0, RedLightsByName = 0;
 	int32 WarningTextsByTag = 0, WarningTextsByName = 0;
 	int32 PathRevealsByTag = 0, PathRevealsByName = 0;
 
-	for (AActor* Actor : AllActors)
+	if (UWorld* World = GetWorld())
 	{
-		if (!Actor)
+		for (AActor* Actor : TActorRange<AActor>(World))
 		{
-			continue;
-		}
+			if (!Actor)
+			{
+				continue;
+			}
 
-		// Check main lights with detailed tracking
-		if (ActorMatches(Actor, MainLightTag, TEXT("L_Entry_Main")))
-		{
-			MainLightActors.Add(Actor);
-			if (Actor->ActorHasTag(MainLightTag))
+			// Check main lights with detailed tracking
+			if (ActorMatches(Actor, MainLightTag, TEXT("L_Entry_Main")))
 			{
-				MainLightsByTag++;
-				DebugMessage(FString::Printf(TEXT("Main light found by TAG: %s"), *Actor->GetName()), FColor::Green, 6.0f);
+				MainLightActors.Add(Actor);
+				if (Actor->ActorHasTag(MainLightTag))
+				{
+					MainLightsByTag++;
+					DebugMessage(FString::Printf(TEXT("Main light found by TAG: %s"), *Actor->GetName()), FColor::Green, 6.0f);
+				}
+				else
+				{
+					MainLightsByName++;
+					DebugMessage(FString::Printf(TEXT("Main light found by NAME: %s"), *Actor->GetName()), FColor::Yellow, 6.0f);
+				}
 			}
-			else
-			{
-				MainLightsByName++;
-				DebugMessage(FString::Printf(TEXT("Main light found by NAME: %s"), *Actor->GetName()), FColor::Yellow, 6.0f);
-			}
-		}
 
-		// Check red lights with detailed tracking
-		if (ActorMatches(Actor, RedLightTag, TEXT("L_Entry_Red")))
-		{
-			RedLightActors.Add(Actor);
-			if (Actor->ActorHasTag(RedLightTag))
+			// Check red lights with detailed tracking
+			if (ActorMatches(Actor, RedLightTag, TEXT("L_Entry_Red")))
 			{
-				RedLightsByTag++;
-				DebugMessage(FString::Printf(TEXT("Red light found by TAG: %s"), *Actor->GetName()), FColor::Green, 6.0f);
+				RedLightActors.Add(Actor);
+				if (Actor->ActorHasTag(RedLightTag))
+				{
+					RedLightsByTag++;
+					DebugMessage(FString::Printf(TEXT("Red light found by TAG: %s"), *Actor->GetName()), FColor::Green, 6.0f);
+				}
+				else
+				{
+					RedLightsByName++;
+					DebugMessage(FString::Printf(TEXT("Red light found by NAME: %s"), *Actor->GetName()), FColor::Yellow, 6.0f);
+				}
 			}
-			else
-			{
-				RedLightsByName++;
-				DebugMessage(FString::Printf(TEXT("Red light found by NAME: %s"), *Actor->GetName()), FColor::Yellow, 6.0f);
-			}
-		}
 
-		// Check warning text with detailed tracking
-		if (ActorMatches(Actor, WarningTextTag, TEXT("TXT_DoNotFollowVoices")))
-		{
-			WarningTextActors.Add(Actor);
-			if (Actor->ActorHasTag(WarningTextTag))
+			// Check warning text with detailed tracking
+			if (ActorMatches(Actor, WarningTextTag, TEXT("TXT_DoNotFollowVoices")))
 			{
-				WarningTextsByTag++;
-				DebugMessage(FString::Printf(TEXT("Warning text found by TAG: %s"), *Actor->GetName()), FColor::Green, 6.0f);
+				WarningTextActors.Add(Actor);
+				if (Actor->ActorHasTag(WarningTextTag))
+				{
+					WarningTextsByTag++;
+					DebugMessage(FString::Printf(TEXT("Warning text found by TAG: %s"), *Actor->GetName()), FColor::Green, 6.0f);
+				}
+				else
+				{
+					WarningTextsByName++;
+					DebugMessage(FString::Printf(TEXT("Warning text found by NAME: %s"), *Actor->GetName()), FColor::Yellow, 6.0f);
+				}
 			}
-			else
-			{
-				WarningTextsByName++;
-				DebugMessage(FString::Printf(TEXT("Warning text found by NAME: %s"), *Actor->GetName()), FColor::Yellow, 6.0f);
-			}
-		}
 
-		// Check path reveal with detailed tracking
-		if (ActorMatches(Actor, PathRevealTag, TEXT("Entry_Path")))
-		{
-			PathRevealActors.Add(Actor);
-			if (Actor->ActorHasTag(PathRevealTag))
+			// Check path reveal with detailed tracking
+			if (ActorMatches(Actor, PathRevealTag, TEXT("Entry_Path")))
 			{
-				PathRevealsByTag++;
-				DebugMessage(FString::Printf(TEXT("Path reveal found by TAG: %s"), *Actor->GetName()), FColor::Green, 6.0f);
-			}
-			else
-			{
-				PathRevealsByName++;
-				DebugMessage(FString::Printf(TEXT("Path reveal found by NAME: %s"), *Actor->GetName()), FColor::Yellow, 6.0f);
+				PathRevealActors.Add(Actor);
+				if (Actor->ActorHasTag(PathRevealTag))
+				{
+					PathRevealsByTag++;
+					DebugMessage(FString::Printf(TEXT("Path reveal found by TAG: %s"), *Actor->GetName()), FColor::Green, 6.0f);
+				}
+				else
+				{
+					PathRevealsByName++;
+					DebugMessage(FString::Printf(TEXT("Path reveal found by NAME: %s"), *Actor->GetName()), FColor::Yellow, 6.0f);
+				}
 			}
 		}
 	}
