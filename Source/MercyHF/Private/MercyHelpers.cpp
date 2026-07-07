@@ -3,150 +3,140 @@
 #include "Components/LightComponent.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/Pawn.h"
 #include "Kismet/GameplayStatics.h"
 #include "MercySystemTextActor.h"
 #include "Sound/SoundBase.h"
 
-void UMercyHelpers::SetActorsHiddenByTag(const UObject* WorldContextObject, FName Tag, bool bHidden, bool bUpdateCollision)
-{
-	if (Tag.IsNone() || !WorldContextObject)
-	{
-		return;
-	}
+void UMercyHelpers::SetActorsHiddenByTag(const UObject *WorldContextObject,
+                                         FName Tag, bool bHidden,
+                                         bool bUpdateCollision) {
+  if (Tag.IsNone() || !WorldContextObject) {
+    return;
+  }
 
-	UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::LogAndReturnNull) : nullptr;
+  UWorld *World =
+      GEngine ? GEngine->GetWorldFromContextObject(
+                    WorldContextObject, EGetWorldErrorMode::LogAndReturnNull)
+              : nullptr;
 
-	if (!World)
-	{
-		return;
-	}
+  if (!World) {
+    return;
+  }
 
-	TArray<AActor*> FoundActors;
-	UGameplayStatics::GetAllActorsWithTag(World, Tag, FoundActors);
+  TArray<AActor *> FoundActors;
+  UGameplayStatics::GetAllActorsWithTag(World, Tag, FoundActors);
 
-	for (AActor* Actor : FoundActors)
-	{
-		if (!Actor)
-		{
-			continue;
-		}
+  for (AActor *Actor : FoundActors) {
+    if (!Actor) {
+      continue;
+    }
 
-		Actor->SetActorHiddenInGame(bHidden);
+    Actor->SetActorHiddenInGame(bHidden);
 
-		if (bUpdateCollision)
-		{
-			Actor->SetActorEnableCollision(!bHidden);
-		}
-	}
+    if (bUpdateCollision) {
+      Actor->SetActorEnableCollision(!bHidden);
+    }
+  }
 }
 
-void UMercyHelpers::SetLightIntensityByTag(const UObject* WorldContextObject, FName Tag, float NewIntensity)
-{
-	if (Tag.IsNone() || !WorldContextObject)
-	{
-		return;
-	}
+void UMercyHelpers::SetLightIntensityByTag(const UObject *WorldContextObject,
+                                           FName Tag, float NewIntensity) {
+  if (Tag.IsNone() || !WorldContextObject) {
+    return;
+  }
 
-	UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::LogAndReturnNull) : nullptr;
+  UWorld *World =
+      GEngine ? GEngine->GetWorldFromContextObject(
+                    WorldContextObject, EGetWorldErrorMode::LogAndReturnNull)
+              : nullptr;
 
-	if (!World)
-	{
-		return;
-	}
+  if (!World) {
+    return;
+  }
 
-	TArray<AActor*> FoundActors;
-	UGameplayStatics::GetAllActorsWithTag(World, Tag, FoundActors);
+  TArray<AActor *> FoundActors;
+  UGameplayStatics::GetAllActorsWithTag(World, Tag, FoundActors);
 
-	for (AActor* Actor : FoundActors)
-	{
-		if (!Actor)
-		{
-			continue;
-		}
+  for (AActor *Actor : FoundActors) {
+    if (!Actor) {
+      continue;
+    }
 
-		ULightComponent* LightComponent = Actor->FindComponentByClass<ULightComponent>();
+    ULightComponent *LightComponent =
+        Actor->FindComponentByClass<ULightComponent>();
 
-		if (LightComponent)
-		{
-			LightComponent->SetIntensity(NewIntensity);
-		}
-	}
+    if (LightComponent) {
+      LightComponent->SetIntensity(NewIntensity);
+    }
+  }
 }
 
-void UMercyHelpers::ShowSystemTextByTag(
-	const UObject* WorldContextObject,
-	FName Tag,
-	const FString& Message,
-	float CharacterIntervalSeconds,
-	float AutoHideAfterSeconds
-)
-{
-	if (!WorldContextObject)
-	{
-		return;
-	}
+void UMercyHelpers::ShowSystemTextByTag(const UObject *WorldContextObject,
+                                        FName Tag, const FString &Message,
+                                        float CharacterIntervalSeconds,
+                                        float AutoHideAfterSeconds) {
+  if (!WorldContextObject) {
+    return;
+  }
 
-	UWorld* World = GEngine ? GEngine->GetWorldFromContextObject(WorldContextObject, EGetWorldErrorMode::LogAndReturnNull) : nullptr;
+  UWorld *World =
+      GEngine ? GEngine->GetWorldFromContextObject(
+                    WorldContextObject, EGetWorldErrorMode::LogAndReturnNull)
+              : nullptr;
 
-	if (!World)
-	{
-		return;
-	}
+  if (!World) {
+    return;
+  }
 
-	TArray<AActor*> TextActors;
+  auto ProcessTextActor = [&](AMercySystemTextActor *TextActor) {
+    if (TextActor) {
+      TextActor->ShowTypewriterMessage(Message, CharacterIntervalSeconds,
+                                       AutoHideAfterSeconds);
+    }
+  };
 
-	if (!Tag.IsNone())
-	{
-		UGameplayStatics::GetAllActorsWithTag(World, Tag, TextActors);
-	}
-	else
-	{
-		UGameplayStatics::GetAllActorsOfClass(World, AMercySystemTextActor::StaticClass(), TextActors);
-	}
-
-	for (AActor* Actor : TextActors)
-	{
-		AMercySystemTextActor* TextActor = Cast<AMercySystemTextActor>(Actor);
-
-		if (TextActor)
-		{
-			TextActor->ShowTypewriterMessage(Message, CharacterIntervalSeconds, AutoHideAfterSeconds);
-		}
-	}
+  if (!Tag.IsNone()) {
+    TArray<AActor *> TextActors;
+    UGameplayStatics::GetAllActorsWithTag(World, Tag, TextActors);
+    for (AActor *Actor : TextActors) {
+      ProcessTextActor(Cast<AMercySystemTextActor>(Actor));
+    }
+  } else {
+    for (AMercySystemTextActor *TextActor :
+         TActorRange<AMercySystemTextActor>(World)) {
+      ProcessTextActor(TextActor);
+    }
+  }
 }
 
-void UMercyHelpers::PlaySound2DIfValid(const UObject* WorldContextObject, USoundBase* Sound)
-{
-	if (!Sound || !WorldContextObject)
-	{
-		return;
-	}
+void UMercyHelpers::PlaySound2DIfValid(const UObject *WorldContextObject,
+                                       USoundBase *Sound) {
+  if (!Sound || !WorldContextObject) {
+    return;
+  }
 
-	UGameplayStatics::PlaySound2D(WorldContextObject, Sound);
+  UGameplayStatics::PlaySound2D(WorldContextObject, Sound);
 }
 
-bool UMercyHelpers::IsValidPlayerActor(AActor* OtherActor)
-{
-	if (!OtherActor)
-	{
-		return false;
-	}
+bool UMercyHelpers::IsValidPlayerActor(AActor *OtherActor) {
+  if (!OtherActor) {
+    return false;
+  }
 
-	if (OtherActor->IsA<APawn>())
-	{
-		return true;
-	}
+  if (OtherActor->IsA<APawn>()) {
+    return true;
+  }
 
-	return OtherActor->ActorHasTag(TEXT("Player"));
+  return OtherActor->ActorHasTag(TEXT("Player"));
 }
 
-void UMercyHelpers::DebugMessage(bool bShowOnScreen, const FString& Message, const FColor& Color, float Duration)
-{
-	UE_LOG(LogTemp, Warning, TEXT("%s"), *Message);
+void UMercyHelpers::DebugMessage(bool bShowOnScreen, const FString &Message,
+                                 const FColor &Color, float Duration) {
+  UE_LOG(LogTemp, Warning, TEXT("%s"), *Message);
 
-	if (bShowOnScreen && GEngine)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, Duration, Color, Message);
-	}
+  if (bShowOnScreen && GEngine) {
+    GEngine->AddOnScreenDebugMessage(-1, Duration, Color, Message);
+  }
 }

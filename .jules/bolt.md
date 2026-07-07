@@ -1,0 +1,3 @@
+## 2024-05-30 - Optimize actor iteration to avoid heap allocations
+**Learning:** Unreal Engine's `UGameplayStatics::GetAllActorsOfClass` internally allocates and populates a `TArray`, which causes unnecessary heap allocations, particularly when iterating over broad classes like `AActor` or checking only a few specific actors.
+**Action:** Replace `GetAllActorsOfClass` with `TActorRange<T>(GetWorld())` where possible to avoid the heap allocation. Keep in mind that `TActorRange` does not support `.Num()`, so logging the total count of actors requires a manual counter. Also, when conditionally branching between `GetAllActorsWithTag` and `TActorRange`, extract the loop body into a lambda function to avoid duplicating logic. Remember to include `#include "EngineUtils.h"`.
